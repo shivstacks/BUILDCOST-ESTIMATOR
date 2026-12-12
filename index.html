@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BuildCost — Civil Engineering Construction Cost Estimator</title>
+  <meta name="description" content="Professional Civil Engineering Construction Cost Estimator. Calculate built-up area, material takeoff, labour costs, and preliminary Bill of Quantities (BOQ).">
+
+  <!-- Google Fonts: Inter & Space Grotesk / JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Master Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="premium-3d.css">
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body class="dark-theme">
+  <!-- 3D Login Gate (front-end demo only) -->
+  <section class="login-screen" id="login-screen" aria-label="BuildCost login">
+    <div class="login-orb orb-one"></div><div class="login-orb orb-two"></div>
+    <div class="login-shell">
+      <div class="login-showcase">
+        <div class="login-brand"><span class="login-brand-mark">B</span><span>BUILD<span>COST</span></span></div>
+        <div class="showcase-copy">
+          <span class="eyebrow">CIVIL ENGINEERING • SMART ESTIMATION</span>
+          <h1>Build smarter.<br><em>Estimate better.</em></h1>
+          <p>Your project costs, material quantities and BOQ — brought together in one workspace.</p>
+        </div>
+        <div class="building-scene" aria-hidden="true">
+          <div class="scene-glow"></div>
+          <div class="building building-back"><i></i><i></i><i></i><i></i></div>
+          <div class="building building-front"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="scene-base"></div>
+          <div class="scene-line line-a"></div><div class="scene-line line-b"></div>
+          <span class="scene-tag tag-one">3D PROJECT VIEW</span><span class="scene-tag tag-two">BOQ / MATERIALS</span>
+        </div>
+        <div class="showcase-foot"><span>01 / PLAN</span><span>02 / ESTIMATE</span><span>03 / BUILD</span></div>
+      </div>
+      <div class="login-panel">
+        <div class="login-panel-top"><span class="status-dot"></span> SECURE WORKSPACE ACCESS</div>
+        <div class="login-heading"><span class="eyebrow">WELCOME TO BUILDCOST</span><h2>Sign in to continue</h2><p>Access your construction estimation dashboard.</p></div>
+        <form id="login-form" class="login-form">
+          <label for="login-email">Email address</label>
+          <input id="login-email" type="email" placeholder="you@example.com" autocomplete="username" required>
+          <label for="login-password">Password</label>
+          <div class="password-wrap"><input id="login-password" type="password" placeholder="Enter your password" autocomplete="current-password" required><button type="button" id="toggle-password" aria-label="Show password">SHOW</button></div>
+          <button class="login-submit" type="submit">Enter workspace <span>↗</span></button>
+          <p class="login-note" id="login-note">Demo access: enter any valid email and password to continue.</p>
+        </form>
+        <div class="login-panel-bottom"><span>BUILDCOST ESTIMATOR</span><span>© 2026</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Subtle Top Orange Accent Line -->
+  <div class="top-orange-line" aria-hidden="true"></div>
+
+  <!-- Engineering Blueprint Grid Background Pattern -->
+  <div class="blueprint-grid-bg" aria-hidden="true"></div>
+
+  <!-- Sticky Navbar Header -->
+  <header class="site-header" id="header">
+    <div class="header-inner container">
+      <!-- Logo Branding -->
+      <a href="#hero" class="brand-link" aria-label="BuildCost Home">
+        <div class="logo-box">
+          <svg class="logo-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="2" y="2" width="20" height="20" rx="3" fill="#1e293b"/>
+            <path d="M5 19L12 5L19 19H5Z" stroke="#2f8f77" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M8 19L12 11L16 19" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"/>
+            <line x1="7" y1="15" x2="17" y2="15" stroke="#2f8f77" stroke-width="1.5"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">Build <span class="brand-orange">Cost</span></span>
+          <span class="brand-subtitle">CONSTRUCTION COST ESTIMATOR</span>
+        </div>
+      </a>
+
+      <!-- Desktop Navigation Links -->
+      <nav class="nav-links" aria-label="Main Navigation">
+        <a href="#hero" class="nav-item active">Home</a>
+        <a href="#inputs-section" class="nav-item">Project Details</a>
+        <a href="#rates-card" class="nav-item">Materials &amp; Labour</a>
+        <a href="#results-dashboard" class="nav-item">Estimate</a>
+        <a href="#formulas-section" class="nav-item">Formulas</a>
+      </nav>
+
+      <!-- Right Header Actions: Theme Toggle & Calculate CTA -->
+      <div class="header-actions">
+        <button type="button" class="theme-toggle-btn" id="theme-toggle" aria-label="Toggle dark/light mode" title="Toggle Theme">
+          <svg class="theme-icon sun-icon" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clip-rule="evenodd"/>
+          </svg>
+          <svg class="theme-icon moon-icon" viewBox="0 0 20 20" fill="currentColor">
+            <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"/>
+          </svg>
+        </button>
+
+        <a href="#inputs-section" class="btn btn-header-calc" id="btn-header-calc">
+          <span>Calculate Estimate</span>
+          <span class="btn-symbol">⚡</span>
+        </a>
+
+        <!-- Mobile Menu Hamburger Button -->
+        <button type="button" class="mobile-toggle" id="mobile-toggle" aria-label="Toggle navigation" aria-expanded="false">
+          <span class="bar"></span>
+          <span class="bar"></span>
+          <span class="bar"></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Drawer -->
+    <div class="mobile-drawer" id="mobile-drawer">
+      <a href="#hero" class="mobile-nav-item">Home</a>
+      <a href="#inputs-section" class="mobile-nav-item">Project Details</a>
+      <a href="#rates-card" class="mobile-nav-item">Materials &amp; Labour</a>
+      <a href="#results-dashboard" class="mobile-nav-item">Estimate</a>
+      <a href="#formulas-section" class="mobile-nav-item">Formulas</a>
+      <div class="mobile-drawer-cta">
+        <a href="#inputs-section" class="btn btn-orange btn-block">Calculate Estimate ⚡</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ================================================== -->
+    <!-- HERO SECTION                                       -->
+    <!-- ================================================== -->
+    <section class="hero-section" id="hero">
+      <div class="container hero-layout">
+        <!-- Hero Left Column -->
+        <div class="hero-left">
+          <div class="hero-badge">
+            <span class="badge-icon">📐</span>
+            <span>CIVIL ENGINEERING QUANTITY SURVEYING SUITE</span>
+          </div>
+
+          <h1 class="hero-title">
+            Estimate Your Construction<br>
+            <span class="title-orange">Cost With Confidence</span>
+          </h1>
+
+          <p class="hero-desc">
+            Calculate approximate material quantities, labour expenses, and total construction cost using project dimensions, empirical thumb-rules, and current market rates.
+          </p>
+
+          <div class="hero-btn-row">
+            <a href="#inputs-section" class="btn btn-orange hero-cta-btn">
+              <span>Start Estimating</span>
+              <span class="arrow-down">↓</span>
+            </a>
+            <button type="button" class="btn btn-secondary-white" id="btn-hero-demo">
+              <span>View Demo Estimate</span>
+              <span class="btn-icon-right">🗂️</span>
+            </button>
+          </div>
+
+          <!-- Bottom Micro Metrics Strip -->
+          <div class="hero-metrics-strip">
+            <div class="metric-item">
+              <span class="metric-val">IS &amp; CPWD</span>
+              <span class="metric-sub">QUANTITY NORMS</span>
+            </div>
+            <div class="metric-divider"></div>
+            <div class="metric-item">
+              <span class="metric-val">5% Standard</span>
+              <span class="metric-sub">SITE WASTAGE FACTOR</span>
+            </div>
+            <div class="metric-divider"></div>
+            <div class="metric-item">
+              <span class="metric-val">100% Client-Side</span>
+              <span class="metric-sub">INSTANT &amp; OFFLINE READY</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hero Right Column: Architectural Drawing Illustration -->
+        <div class="hero-right" aria-hidden="true">
+          <div class="hero-drawing-card">
+            <!-- Floating Top-Right Badge -->
+            <div class="drawing-pill pill-top-right">
+              <div class="pill-icon-circle">₹</div>
+              <div class="pill-info">
+                <span class="pill-title">ESTIMATED RATE</span>
+                <span class="pill-bold">₹1,650 <span class="pill-unit">/sq.ft</span></span>
+                <span class="pill-sub">Civil BOQ Analysis</span>
+              </div>
+            </div>
+
+            <!-- Floating Left Rebar Badge -->
+            <div class="drawing-pill pill-left">
+              <div class="pill-dot red-dot"></div>
+              <div class="pill-info">
+                <span class="pill-title">STEEL REBAR</span>
+                <span class="pill-bold">8,000 kg</span>
+                <span class="pill-sub">Thumb Rule: 4kg/sq.ft</span>
+              </div>
+            </div>
+
+            <!-- SVG Illustration: Construction Crane & Multistory Building -->
+            <div class="drawing-svg-wrap">
+              <svg viewBox="0 0 420 320" class="hero-cad-svg" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Ground Datum Line -->
+                <line x1="20" y1="280" x2="400" y2="280" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 3"/>
+
+                <!-- Construction Crane (Orange Tower & Jib) -->
+                <g class="crane-group" stroke="#2f8f77" stroke-width="1.8">
+                  <!-- Tower Mast with Lacing -->
+                  <line x1="100" y1="280" x2="100" y2="70"/>
+                  <line x1="114" y1="280" x2="114" y2="70"/>
+                  <!-- Cross Bracings -->
+                  <line x1="100" y1="280" x2="114" y2="250" stroke-width="1.2"/>
+                  <line x1="114" y1="280" x2="100" y2="250" stroke-width="1.2"/>
+                  <line x1="100" y1="250" x2="114" y2="220" stroke-width="1.2"/>
+                  <line x1="114" y1="250" x2="100" y2="220" stroke-width="1.2"/>
+                  <line x1="100" y1="220" x2="114" y2="190" stroke-width="1.2"/>
+                  <line x1="114" y1="220" x2="100" y2="190" stroke-width="1.2"/>
+                  <line x1="100" y1="190" x2="114" y2="160" stroke-width="1.2"/>
+                  <line x1="114" y1="190" x2="100" y2="160" stroke-width="1.2"/>
+                  <line x1="100" y1="160" x2="114" y2="130" stroke-width="1.2"/>
+                  <line x1="114" y1="160" x2="100" y2="130" stroke-width="1.2"/>
+                  <line x1="100" y1="130" x2="114" y2="100" stroke-width="1.2"/>
+                  <line x1="114" y1="130" x2="100" y2="100" stroke-width="1.2"/>
+                  <line x1="100" y1="100" x2="114" y2="70" stroke-width="1.2"/>
+                  <line x1="114" y1="100" x2="100" y2="70" stroke-width="1.2"/>
+
+                  <!-- Crane Jib & Counterweight -->
+                  <line x1="107" y1="70" x2="107" y2="45"/>
+                  <line x1="70" y1="70" x2="220" y2="70" stroke-width="2.2"/>
+                  <line x1="70" y1="70" x2="107" y2="45"/>
+                  <line x1="107" y1="45" x2="220" y2="70"/>
+                  <rect x="70" y="65" width="16" height="12" fill="#2f8f77"/>
+                  <!-- Hoist Cable & Hook -->
+                  <line x1="175" y1="70" x2="175" y2="120" stroke="#94a3b8" stroke-width="1" stroke-dasharray="2 2"/>
+                  <path d="M172 120H178L175 125L172 120Z" fill="#2f8f77"/>
+                </g>
+
+                <!-- 2-Story Building Structure -->
+                <!-- Plinth Foundation Beam -->
+                <rect x="150" y="260" width="180" height="20" fill="#334155" rx="2"/>
+                <text x="240" y="274" fill="#ffffff" font-family="'JetBrains Mono', monospace" font-size="8" text-anchor="middle" font-weight="600">RCC FOUNDATION PLINTH</text>
+
+                <!-- Ground Floor Structure -->
+                <rect x="155" y="180" width="170" height="80" fill="#475569" stroke="#64748b" stroke-width="1"/>
+                <!-- Columns & Wall Infill -->
+                <line x1="190" y1="180" x2="190" y2="260" stroke="#38bdf8" stroke-width="2"/>
+                <line x1="240" y1="180" x2="240" y2="260" stroke="#38bdf8" stroke-width="2"/>
+                <line x1="290" y1="180" x2="290" y2="260" stroke="#38bdf8" stroke-width="2"/>
+                <!-- M20 Grade Plate -->
+                <rect x="175" y="215" width="45" height="15" fill="#1e293b" stroke="#2f8f77" rx="2"/>
+                <text x="197" y="226" fill="#2f8f77" font-family="'JetBrains Mono', monospace" font-size="7" text-anchor="middle" font-weight="700">M20 GRADE</text>
+
+                <!-- First Floor Slab (Orange Accent) -->
+                <rect x="150" y="174" width="180" height="8" fill="#2f8f77" rx="1"/>
+
+                <!-- First Floor Structure -->
+                <rect x="160" y="105" width="160" height="69" fill="#64748b" stroke="#94a3b8" stroke-width="1"/>
+                <!-- Glass Windows / Blue Panels -->
+                <rect x="175" y="115" width="28" height="50" fill="#38bdf8" fill-opacity="0.75" stroke="#0284c7"/>
+                <rect x="215" y="115" width="28" height="50" fill="#38bdf8" fill-opacity="0.75" stroke="#0284c7"/>
+                <rect x="255" y="115" width="28" height="50" fill="#38bdf8" fill-opacity="0.75" stroke="#0284c7"/>
+
+                <!-- Roof Slab & Parapet -->
+                <rect x="150" y="99" width="180" height="8" fill="#2f8f77" rx="1"/>
+                <line x1="160" y1="92" x2="320" y2="92" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="3 2"/>
+
+                <!-- Dimension Line Bottom (Span) -->
+                <line x1="150" y1="295" x2="330" y2="295" stroke="#38bdf8" stroke-width="1.2"/>
+                <line x1="150" y1="290" x2="150" y2="300" stroke="#38bdf8" stroke-width="1.2"/>
+                <line x1="330" y1="290" x2="330" y2="300" stroke="#38bdf8" stroke-width="1.2"/>
+                <text x="240" y="308" fill="#0284c7" font-family="'JetBrains Mono', monospace" font-size="8.5" text-anchor="middle" font-weight="600">PLOT SPAN: 40'-0" [12.2 m]</text>
+
+                <!-- Vertical Dimension Right -->
+                <line x1="345" y1="100" x2="345" y2="280" stroke="#38bdf8" stroke-width="1.2"/>
+                <line x1="341" y1="100" x2="349" y2="100" stroke="#38bdf8" stroke-width="1.2"/>
+                <line x1="341" y1="280" x2="349" y2="280" stroke="#38bdf8" stroke-width="1.2"/>
+                <text x="355" y="195" fill="#0284c7" font-family="'JetBrains Mono', monospace" font-size="8" transform="rotate(90 355, 195)" text-anchor="middle" font-weight="600">2 FLOORS RCC ↕</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================== -->
+    <!-- DISCLAIMER STRIP                                   -->
+    <!-- ================================================== -->
+    <div class="container disclaimer-wrapper">
+      <div class="disclaimer-alert-card">
+        <div class="disclaimer-icon-badge">!</div>
+        <div class="disclaimer-alert-content">
+          <h4 class="disclaimer-alert-title">IMPORTANT CIVIL ENGINEERING DISCLAIMER</h4>
+          <p class="disclaimer-alert-text">
+            Estimates generated by this tool are approximate and intended for preliminary planning only. Actual quantities and costs vary based on structural design, site conditions, specifications, local rates, wastage, labour availability, taxes, transportation and other project-specific factors. Consult a qualified civil engineer/quantity surveyor for final estimation.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================== -->
+    <!-- INPUTS SECTION: TWO-COLUMN CARDS                   -->
+    <!-- ================================================== -->
+    <section class="section-inputs" id="inputs-section">
+      <div class="container inputs-grid">
+
+        <!-- ============================================== -->
+        <!-- LEFT CARD: PROJECT DETAILS (STEP 1)            -->
+        <!-- ============================================== -->
+        <div class="card calc-card" id="project-card">
+          <div class="card-header">
+            <div class="card-header-left">
+              <div class="card-icon-box blue-icon-box">
+                <!-- Ruler / Drafting Compass Icon -->
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21.3 8.7 8.7 21.3c-1 1-2.6 1-3.6 0l-2.4-2.4c-1-1-1-2.6 0-3.6L15.3 2.7c1-1 2.6-1 3.6 0l2.4 2.4c1 1 1 2.6 0 3.6Z"/>
+                  <path d="m7.5 10.5 2 2"/>
+                  <path d="m10.5 7.5 2 2"/>
+                  <path d="m13.5 4.5 2 2"/>
+                  <path d="m4.5 13.5 2 2"/>
+                </svg>
+              </div>
+              <div>
+                <h2 class="card-title">Project Details</h2>
+                <p class="card-subtitle">Site dimensions and floor specifications</p>
+              </div>
+            </div>
+            <span class="step-badge badge-blue">STEP 1</span>
+          </div>
+
+          <div class="card-body">
+            <!-- Project Name -->
+            <div class="form-field">
+              <div class="field-label-row">
+                <label for="project-name" class="field-label">Project Name</label>
+                <span class="field-hint">e.g., Residential Villa — Pune</span>
+              </div>
+              <input 
+                type="text" 
+                id="project-name" 
+                class="form-input" 
+                value="Residential House — Pune"
+                placeholder="Enter Project Name"
+              >
+            </div>
+
+            <!-- Measurement Unit -->
+            <div class="form-field">
+              <div class="field-label-row">
+                <label for="measure-unit" class="field-label">Measurement Unit</label>
+                <span class="field-hint">Standard Units</span>
+              </div>
+              <div class="select-wrap">
+                <select id="measure-unit" class="form-select">
+                  <option value="feet" selected>Feet (ft &amp; sq.ft)</option>
+                  <option value="meters">Meters (m &amp; sq.m)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Plot Dimensions Row (Length & Width) -->
+            <div class="fields-two-col">
+              <div class="form-field">
+                <label for="plot-length" class="field-label">Plot Length</label>
+                <div class="input-with-suffix">
+                  <input 
+                    type="number" 
+                    id="plot-length" 
+                    class="form-input" 
+                    value="40" 
+                    min="1" 
+                    step="any"
+                    required
+                  >
+                  <span class="input-suffix">FT</span>
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label for="plot-width" class="field-label">Plot Width</label>
+                <div class="input-with-suffix">
+                  <input 
+                    type="number" 
+                    id="plot-width" 
+                    class="form-input" 
+                    value="30" 
+                    min="1" 
+                    step="any"
+                    required
+                  >
+                  <span class="input-suffix">FT</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Floors & Construction Type Row -->
+            <div class="fields-two-col">
+              <div class="form-field">
+                <div class="field-label-row">
+                  <label for="num-floors" class="field-label">Number of Floors</label>
+                  <span class="field-hint">1 to 20</span>
+                </div>
+                <input 
+                  type="number" 
+                  id="num-floors" 
+                  class="form-input" 
+                  value="2" 
+                  min="1" 
+                  max="20" 
+                  step="1"
+                  required
+                >
+              </div>
+
+              <div class="form-field">
+                <label for="construction-type" class="field-label">Construction Type</label>
+                <div class="select-wrap">
+                  <select id="construction-type" class="form-select">
+                    <option value="residential" selected>Residential (G+Structure)</option>
+                    <option value="commercial">Commercial Frame</option>
+                    <option value="industrial">Industrial Shed</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Built-up Area Per Floor Calculation Header -->
+            <div class="sub-section-title">Built-up Area Per Floor Calculation</div>
+
+            <!-- Radio Toggle Option Cards -->
+            <div class="radio-cards-row">
+              <label class="radio-box-card active" id="label-auto-area">
+                <input type="radio" name="area-mode" id="area-mode-auto" value="auto" checked>
+                <div class="radio-indicator"></div>
+                <div class="radio-text-wrap">
+                  <span class="radio-main-title">Automatic</span>
+                  <span class="radio-desc">From Plot Dimensions</span>
+                </div>
+              </label>
+
+              <label class="radio-box-card" id="label-manual-area">
+                <input type="radio" name="area-mode" id="area-mode-manual" value="manual">
+                <div class="radio-indicator"></div>
+                <div class="radio-text-wrap">
+                  <span class="radio-main-title">Manual</span>
+                  <span class="radio-desc">Enter exact area/floor</span>
+                </div>
+              </label>
+            </div>
+
+            <!-- Manual Area Input (Conditional) -->
+            <div class="form-field manual-area-field hidden" id="manual-area-wrap">
+              <label for="manual-area-input" class="field-label">Built-up Area per Floor</label>
+              <div class="input-with-suffix">
+                <input 
+                  type="number" 
+                  id="manual-area-input" 
+                  class="form-input" 
+                  value="1200" 
+                  min="1"
+                >
+                <span class="input-suffix">SQ.FT</span>
+              </div>
+            </div>
+
+            <!-- Blue Dashed Calculated Area Box -->
+            <div class="calculated-area-box">
+              <div class="calc-area-left">
+                <span class="calc-box-label">Total Plot Footprint:</span>
+                <span class="calc-box-val-sm" id="calc-plot-footprint">1,200.0 sq.ft (111.5 sq.m)</span>
+              </div>
+              <div class="calc-area-right">
+                <span class="calc-box-label">Total Built-up Area:</span>
+                <span class="calc-box-val-lg" id="calc-total-builtup">2,400.0 sq.ft</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- RIGHT CARD: MATERIAL & LABOUR RATES (STEP 2)   -->
+        <!-- ============================================== -->
+        <div class="card calc-card" id="rates-card">
+          <div class="card-header">
+            <div class="card-header-left">
+              <div class="card-icon-box orange-icon-box">
+                <!-- Trowel / Brickwork Icon -->
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
+                  <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+                </svg>
+              </div>
+              <div>
+                <h2 class="card-title">Material &amp; Labour Rates</h2>
+                <p class="card-subtitle">Prevailing local procurement rates (in ₹)</p>
+              </div>
+            </div>
+            <span class="step-badge badge-orange">STEP 2</span>
+          </div>
+
+          <div class="card-body">
+            <!-- 2x2 Grid of Materials -->
+            <div class="rates-grid-2x2">
+              <!-- Cement -->
+              <div class="form-field">
+                <div class="field-label-row">
+                  <label for="rate-cement" class="field-label flex-icon-label">
+                    <span class="mat-dot grey-dot"></span> Cement
+                  </label>
+                  <span class="field-unit-hint">₹ / bag</span>
+                </div>
+                <div class="input-with-prefix">
+                  <span class="input-prefix">₹</span>
+                  <input type="number" id="rate-cement" class="form-input" value="420" min="0" required>
+                </div>
+              </div>
+
+              <!-- Steel -->
+              <div class="form-field">
+                <div class="field-label-row">
+                  <label for="rate-steel" class="field-label flex-icon-label">
+                    <span class="mat-dot blue-dot"></span> Steel (TMT)
+                  </label>
+                  <span class="field-unit-hint">₹ / kg</span>
+                </div>
+                <div class="input-with-prefix">
+                  <span class="input-prefix">₹</span>
+                  <input type="number" id="rate-steel" class="form-input" value="65" min="0" required>
+                </div>
+              </div>
+
+              <!-- Sand -->
+              <div class="form-field">
+                <div class="field-label-row">
+                  <label for="rate-sand" class="field-label flex-icon-label">
+                    <span class="mat-dot amber-dot"></span> Sand (Fine)
+                  </label>
+                  <span class="field-unit-hint">₹ / cu.ft</span>
+                </div>
+                <div class="input-with-prefix">
+                  <span class="input-prefix">₹</span>
+                  <input type="number" id="rate-sand" class="form-input" value="55" min="0" required>
+                </div>
+              </div>
+
+              <!-- Aggregate -->
+              <div class="form-field">
+                <div class="field-label-row">
+                  <label for="rate-aggregate" class="field-label flex-icon-label">
+                    <span class="mat-dot dark-dot"></span> Aggregate
+                  </label>
+                  <span class="field-unit-hint">₹ / cu.ft</span>
+                </div>
+                <div class="input-with-prefix">
+                  <span class="input-prefix">₹</span>
+                  <input type="number" id="rate-aggregate" class="form-input" value="50" min="0" required>
+                </div>
+              </div>
+            </div>
+
+            <!-- Full Width Material: Bricks / AAC Blocks -->
+            <div class="form-field mat-field-full">
+              <div class="field-label-row">
+                <label for="rate-bricks" class="field-label flex-icon-label">
+                  <span class="mat-dot red-dot"></span> Bricks / AAC Blocks
+                </label>
+                <span class="field-unit-hint">₹ / piece</span>
+              </div>
+              <div class="input-with-prefix">
+                <span class="input-prefix">₹</span>
+                <input type="number" id="rate-bricks" class="form-input" value="10" min="0" required>
+              </div>
+            </div>
+
+            <!-- Labour Cost Calculation Model Header -->
+            <div class="sub-section-title">Labour Cost Calculation Model</div>
+
+            <!-- Labour Model Radio Cards -->
+            <div class="radio-cards-row">
+              <label class="radio-box-card active" id="label-labour-sqft">
+                <input type="radio" name="labour-mode" id="labour-mode-sqft" value="sqft" checked>
+                <div class="radio-indicator"></div>
+                <div class="radio-text-wrap">
+                  <span class="radio-main-title">Per Unit Area</span>
+                  <span class="radio-desc">Fixed ₹ per sq.ft</span>
+                </div>
+              </label>
+
+              <label class="radio-box-card" id="label-labour-pct">
+                <input type="radio" name="labour-mode" id="labour-mode-pct" value="percentage">
+                <div class="radio-indicator"></div>
+                <div class="radio-text-wrap">
+                  <span class="radio-main-title">Percentage Rule</span>
+                  <span class="radio-desc">% of Material Cost</span>
+                </div>
+              </label>
+            </div>
+
+            <!-- Labour Rate Input -->
+            <div class="form-field labour-input-row">
+              <div class="input-with-both">
+                <span class="input-prefix" id="labour-prefix">₹</span>
+                <input type="number" id="rate-labour" class="form-input" value="250" min="0" required>
+                <span class="input-suffix" id="labour-suffix">/ sq.ft</span>
+              </div>
+            </div>
+
+            <!-- Advanced Estimation Settings Accordion Trigger -->
+            <div class="accordion-wrap">
+              <button type="button" class="accordion-trigger" id="accordion-trigger" aria-expanded="false" aria-controls="accordion-content">
+                <span class="acc-title-left">
+                  <span class="gear-icon">⚙</span>
+                  <span>Advanced Estimation Settings (Consumption Norms)</span>
+                </span>
+                <span class="acc-arrow" id="acc-arrow">▼</span>
+              </button>
+
+              <!-- Expandable Settings Panel -->
+              <div class="accordion-panel hidden" id="accordion-content">
+                <div class="norms-grid">
+                  <div class="norm-field">
+                    <label for="norm-cement">Cement Norm (bags/sq.ft)</label>
+                    <input type="number" id="norm-cement" value="0.4" step="0.01">
+                  </div>
+                  <div class="norm-field">
+                    <label for="norm-steel">Steel Norm (kg/sq.ft)</label>
+                    <input type="number" id="norm-steel" value="4.0" step="0.1">
+                  </div>
+                  <div class="norm-field">
+                    <label for="norm-sand">Sand Norm (cu.ft/sq.ft)</label>
+                    <input type="number" id="norm-sand" value="1.5" step="0.1">
+                  </div>
+                  <div class="norm-field">
+                    <label for="norm-aggregate">Aggregate Norm (cu.ft/sq.ft)</label>
+                    <input type="number" id="norm-aggregate" value="1.0" step="0.1">
+                  </div>
+                  <div class="norm-field">
+                    <label for="norm-bricks">Bricks Norm (pieces/sq.ft)</label>
+                    <input type="number" id="norm-bricks" value="8" step="1">
+                  </div>
+                  <div class="norm-field">
+                    <label for="norm-wastage">Site Wastage Factor (%)</label>
+                    <input type="number" id="norm-wastage" value="5" step="1">
+                  </div>
+                </div>
+                <p class="norms-note">Standard CPWD/IS empirical rules of thumb with 5% standard handling wastage.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================== -->
+      <!-- ACTION BUTTONS ROW (CENTERED)                  -->
+      <!-- ============================================== -->
+      <div class="container buttons-action-row">
+        <button type="button" class="btn btn-orange btn-lg-calc" id="btn-calculate">
+          <span>Calculate Estimate</span>
+          <span class="btn-rocket">🚀</span>
+        </button>
+        <button type="button" class="btn btn-secondary-white btn-lg-sub" id="btn-sample">
+          <span>Load Sample Project</span>
+          <span class="btn-folder">🗂️</span>
+        </button>
+        <button type="button" class="btn btn-outline-red btn-lg-sub" id="btn-reset">
+          <span>Reset Estimate</span>
+          <span class="btn-undo">↺</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ================================================== -->
+    <!-- RESULTS DASHBOARD SECTION                          -->
+    <!-- ================================================== -->
+    <section class="section-results" id="results-dashboard">
+      <div class="container">
+        <!-- Dashboard Header -->
+        <div class="results-heading-block">
+          <div class="results-tag">PRELIMINARY BILL OF QUANTITIES</div>
+          <h2 class="results-title">Estimation Results Dashboard</h2>
+          <p class="results-sub">
+            Itemized material takeoff and comprehensive cost analysis based on current site parameters.
+          </p>
+        </div>
+
+        <!-- 5 Horizontal Summary Cards Row -->
+        <div class="summary-cards-5-grid">
+          <!-- Card 1: BUILT-UP AREA -->
+          <div class="res-card card-blue-top">
+            <div class="res-card-top">
+              <span class="res-card-label">BUILT-UP AREA</span>
+              <span class="res-card-icon icon-ruler">📐</span>
+            </div>
+            <div class="res-card-val" id="res-val-builtup">2,400</div>
+            <div class="res-card-sub" id="res-sub-builtup">(223.0 sq.m across 2 floors)</div>
+          </div>
+
+          <!-- Card 2: MATERIAL COST -->
+          <div class="res-card card-dark-top">
+            <div class="res-card-top">
+              <span class="res-card-label">MATERIAL COST</span>
+              <span class="res-card-icon icon-brick">🧱</span>
+            </div>
+            <div class="res-card-val" id="res-val-material">₹16,14,060</div>
+            <div class="res-card-sub">Cement, Steel, Aggregates &amp; Bricks</div>
+          </div>
+
+          <!-- Card 3: LABOUR COST -->
+          <div class="res-card card-dark-top">
+            <div class="res-card-top">
+              <span class="res-card-label">LABOUR COST</span>
+              <span class="res-card-icon icon-worker">👷</span>
+            </div>
+            <div class="res-card-val" id="res-val-labour">₹6,00,000</div>
+            <div class="res-card-sub">Masonry, Shuttering &amp; Execution</div>
+          </div>
+
+          <!-- Card 4: TOTAL ESTIMATED COST (Orange Top Bar) -->
+          <div class="res-card card-orange-top highlight-card">
+            <div class="res-card-top">
+              <span class="res-card-label">TOTAL ESTIMATED COST</span>
+              <span class="res-card-icon icon-money">💰</span>
+            </div>
+            <div class="res-card-val text-orange" id="res-val-total">₹22,14,060</div>
+            <div class="res-card-sub">Civil Structure + Labour (Excl. Finish)</div>
+          </div>
+
+          <!-- Card 5: COST / SQ.FT (Green Top Bar) -->
+          <div class="res-card card-green-top">
+            <div class="res-card-top">
+              <span class="res-card-label">COST / SQ.FT</span>
+              <span class="res-card-icon icon-chart">📊</span>
+            </div>
+            <div class="res-card-val text-green" id="res-val-cost-sqft">₹923</div>
+            <div class="res-card-sub" id="res-sub-cost-sqm">₹9,930 / sq.m</div>
+          </div>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- MATERIAL TAKEOFF TABLE CARD                    -->
+        <!-- ============================================== -->
+        <div class="card takeoff-table-card">
+          <div class="table-card-header">
+            <div class="table-header-left">
+              <div class="card-icon-box grey-icon-box">📋</div>
+              <div>
+                <h3 class="table-main-title">Estimated Material Requirements &amp; Takeoff</h3>
+                <p class="table-sub-title">Detailed Bill of Quantities (BOQ) with wastage allowance</p>
+              </div>
+            </div>
+            <span class="verified-badge">TAKEOFF VERIFIED</span>
+          </div>
+
+          <div class="table-responsive">
+            <table class="takeoff-table" id="takeoff-table">
+              <thead>
+                <tr>
+                  <th scope="col" class="th-left">MATERIAL CATEGORY</th>
+                  <th scope="col" class="th-center">ESTIMATED QUANTITY</th>
+                  <th scope="col" class="th-center">UNIT</th>
+                  <th scope="col" class="th-right">PROCUREMENT RATE</th>
+                  <th scope="col" class="th-center">SITE WASTAGE</th>
+                  <th scope="col" class="th-right">ESTIMATED COST (₹)</th>
+                </tr>
+              </thead>
+              <tbody id="takeoff-tbody">
+                <!-- Row 1: Cement -->
+                <tr>
+                  <td>
+                    <div class="table-mat-name">
+                      <span class="t-icon">🏗️</span>
+                      <span class="t-name">Cement</span>
+                    </div>
+                  </td>
+                  <td class="td-center font-mono" id="t-qty-cement">1,008</td>
+                  <td class="td-center text-muted">Bags (50kg)</td>
+                  <td class="td-right font-mono" id="t-rate-cement">₹420</td>
+                  <td class="td-center text-muted" id="t-waste-cement">+5%</td>
+                  <td class="td-right font-mono font-bold text-orange" id="t-cost-cement">₹4,23,360</td>
+                </tr>
+
+                <!-- Row 2: Steel -->
+                <tr>
+                  <td>
+                    <div class="table-mat-name">
+                      <span class="t-icon">⚙️</span>
+                      <span class="t-name">Steel (TMT Rebar)</span>
+                    </div>
+                  </td>
+                  <td class="td-center font-mono" id="t-qty-steel">10,080</td>
+                  <td class="td-center text-muted">Kg</td>
+                  <td class="td-right font-mono" id="t-rate-steel">₹65</td>
+                  <td class="td-center text-muted" id="t-waste-steel">+5%</td>
+                  <td class="td-right font-mono font-bold text-orange" id="t-cost-steel">₹6,55,200</td>
+                </tr>
+
+                <!-- Row 3: Sand -->
+                <tr>
+                  <td>
+                    <div class="table-mat-name">
+                      <span class="t-icon">🏖️</span>
+                      <span class="t-name">Sand / Fine Aggregate</span>
+                    </div>
+                  </td>
+                  <td class="td-center font-mono" id="t-qty-sand">3,780</td>
+                  <td class="td-center text-muted">Cu.Ft</td>
+                  <td class="td-right font-mono" id="t-rate-sand">₹55</td>
+                  <td class="td-center text-muted" id="t-waste-sand">+5%</td>
+                  <td class="td-right font-mono font-bold text-orange" id="t-cost-sand">₹2,07,900</td>
+                </tr>
+
+                <!-- Row 4: Aggregate -->
+                <tr>
+                  <td>
+                    <div class="table-mat-name">
+                      <span class="t-icon">🪨</span>
+                      <span class="t-name">Coarse Aggregate (10/20mm)</span>
+                    </div>
+                  </td>
+                  <td class="td-center font-mono" id="t-qty-aggregate">2,520</td>
+                  <td class="td-center text-muted">Cu.Ft</td>
+                  <td class="td-right font-mono" id="t-rate-aggregate">₹50</td>
+                  <td class="td-center text-muted" id="t-waste-aggregate">+5%</td>
+                  <td class="td-right font-mono font-bold text-orange" id="t-cost-aggregate">₹1,26,000</td>
+                </tr>
+
+                <!-- Row 5: Bricks -->
+                <tr>
+                  <td>
+                    <div class="table-mat-name">
+                      <span class="t-icon">🧱</span>
+                      <span class="t-name">Bricks / AAC Blocks</span>
+                    </div>
+                  </td>
+                  <td class="td-center font-mono" id="t-qty-bricks">20,160</td>
+                  <td class="td-center text-muted">Pieces</td>
+                  <td class="td-right font-mono" id="t-rate-bricks">₹10</td>
+                  <td class="td-center text-muted" id="t-waste-bricks">+5%</td>
+                  <td class="td-right font-mono font-bold text-orange" id="t-cost-bricks">₹2,01,600</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Total Row at Bottom -->
+          <div class="table-total-strip">
+            <span class="strip-label">TOTAL ESTIMATED MATERIAL COST:</span>
+            <span class="strip-value font-mono" id="t-grand-material-cost">₹16,14,060</span>
+          </div>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- CHARTS SECTION: TWO COLUMNS                    -->
+        <!-- ============================================== -->
+        <div class="charts-2col-grid">
+          <!-- Left: Doughnut Chart -->
+          <div class="card chart-box-card">
+            <div class="chart-box-header">
+              <div class="card-icon-box orange-icon-box">📊</div>
+              <div>
+                <h3 class="chart-box-title">Cost Contribution Breakdown</h3>
+                <p class="chart-box-sub">Percentage share of each trade &amp; material</p>
+              </div>
+            </div>
+            <div class="chart-canvas-wrapper doughnut-wrap">
+              <canvas id="costDoughnutChart"></canvas>
+            </div>
+            <!-- Custom Legend Container -->
+            <div class="chart-legend-row" id="doughnut-legend"></div>
+          </div>
+
+          <!-- Right: Bar Chart -->
+          <div class="card chart-box-card">
+            <div class="chart-box-header">
+              <div class="card-icon-box blue-icon-box">📈</div>
+              <div>
+                <h3 class="chart-box-title">Expense Comparison by Category</h3>
+                <p class="chart-box-sub">Direct monetary expenditure (in ₹)</p>
+              </div>
+            </div>
+            <div class="chart-canvas-wrapper bar-wrap">
+              <canvas id="costBarChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- PROJECT SUMMARY & FORMULAS (TWO COLUMNS)       -->
+        <!-- ============================================== -->
+        <div class="summary-and-formulas-grid" id="formulas-section">
+          <!-- Left Card: Project Cost Summary -->
+          <div class="card cost-summary-card">
+            <div class="card-header-clean">
+              <div class="card-icon-box grey-icon-box">📄</div>
+              <div>
+                <h3 class="card-clean-title">Project Cost Summary</h3>
+                <p class="card-clean-sub">Consolidated executive overview</p>
+              </div>
+            </div>
+
+            <div class="summary-rows-wrap">
+              <div class="summary-keyval-row">
+                <span class="sum-key">Project Title:</span>
+                <span class="sum-val font-bold" id="sum-project-title">Residential House — Pune</span>
+              </div>
+              <div class="summary-keyval-row">
+                <span class="sum-key">Plot Footprint:</span>
+                <span class="sum-val font-mono" id="sum-plot-footprint">1,200.0 sq.ft (111.5 sq.m)</span>
+              </div>
+              <div class="summary-keyval-row">
+                <span class="sum-key">Total Built-up Area:</span>
+                <span class="sum-val font-mono font-bold" id="sum-total-builtup">2,400 sq.ft (223.0 sq.m)</span>
+              </div>
+              <div class="summary-keyval-row">
+                <span class="sum-key">Total Material Expenditure:</span>
+                <span class="sum-val font-mono font-bold" id="sum-material-exp">₹16,14,060</span>
+              </div>
+              <div class="summary-keyval-row">
+                <span class="sum-key">Total Labour Expenditure:</span>
+                <span class="sum-val font-mono font-bold" id="sum-labour-exp">₹6,00,000 (₹250/sq.ft)</span>
+              </div>
+              <div class="summary-keyval-row">
+                <span class="sum-key">Estimated Cost per Square Foot:</span>
+                <span class="sum-val font-mono font-bold" id="sum-cost-sqft">₹923 / sq.ft</span>
+              </div>
+              <div class="summary-keyval-row">
+                <span class="sum-key">Estimated Cost per Square Meter:</span>
+                <span class="sum-val font-mono font-bold" id="sum-cost-sqm">₹9,930 / sq.m</span>
+              </div>
+            </div>
+
+            <!-- Grand Budget Strip -->
+            <div class="grand-budget-row">
+              <span class="grand-label">ESTIMATED TOTAL BUDGET:</span>
+              <span class="grand-val font-mono font-bold text-orange" id="sum-grand-budget">₹22,14,060</span>
+            </div>
+
+            <!-- Generate Report Button -->
+            <div class="report-btn-wrapper">
+              <button type="button" class="btn btn-orange btn-block" id="btn-generate-report">
+                <span>Generate Official Estimate Report</span>
+                <span class="btn-report-icon">🖨️</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Right Card: How Was This Estimate Calculated? -->
+          <div class="card formulas-calc-card">
+            <div class="card-header-clean">
+              <div class="card-icon-box orange-icon-box">🎓</div>
+              <div>
+                <h3 class="card-clean-title">How Was This Estimate Calculated?</h3>
+                <p class="card-clean-sub">Transparent Civil Engineering quantity formulas</p>
+              </div>
+            </div>
+
+            <div class="formula-cards-stack">
+              <!-- Formula 1: Total Built-up Area -->
+              <div class="formula-item-box" id="formula-box-1">
+                <div class="formula-item-head">
+                  <span class="formula-num-title">1. Total Built-up Area Calculation</span>
+                  <span class="formula-badge badge-blue">📐 GEOMETRY</span>
+                </div>
+                <div class="formula-equation">Plot Length × Plot Width × Number of Floors</div>
+                <div class="formula-result-line font-mono" id="form-calc-area">
+                  1,200.0 sq.ft/floor × 2 floors = 2,400 sq.ft (223.0 m²)
+                </div>
+              </div>
+
+              <!-- Formula 2: Cement Requirement -->
+              <div class="formula-item-box" id="formula-box-2">
+                <div class="formula-item-head">
+                  <span class="formula-num-title">2. Cement Requirement (Thumb Rule + Wastage)</span>
+                  <span class="formula-badge badge-orange">🧱 MATERIALS</span>
+                </div>
+                <div class="formula-equation" id="form-eq-cement">
+                  Built-up Area (2,400 sq.ft) × 0.4 bags/sq.ft × (1 + 5% wastage)
+                </div>
+                <div class="formula-result-line font-mono" id="form-calc-cement">
+                  Base: 960.0 bags → Wastage-Adjusted: 1,008 bags × ₹420/bag = ₹4,23,360
+                </div>
+              </div>
+
+              <!-- Formula 3: Steel Reinforcement -->
+              <div class="formula-item-box" id="formula-box-3">
+                <div class="formula-item-head">
+                  <span class="formula-num-title">3. Steel Reinforcement (TMT Rebars)</span>
+                  <span class="formula-badge badge-orange">⚙ MATERIALS</span>
+                </div>
+                <div class="formula-equation" id="form-eq-steel">
+                  Built-up Area (2,400 sq.ft) × 4 kg/sq.ft × (1 + 5% wastage)
+                </div>
+                <div class="formula-result-line font-mono" id="form-calc-steel">
+                  Base: 9,600.0 kg → Wastage-Adjusted: 10,080 kg × ₹65/kg = ₹6,55,200
+                </div>
+              </div>
+
+              <!-- Formula 4: Labour Cost Computation -->
+              <div class="formula-item-box" id="formula-box-4">
+                <div class="formula-item-head">
+                  <span class="formula-num-title">4. Labour Cost Computation</span>
+                  <span class="formula-badge badge-blue">👷 MANPOWER</span>
+                </div>
+                <div class="formula-equation" id="form-eq-labour">
+                  Rate Rule: Built-up Area (2,400 sq.ft) × ₹250/sq.ft
+                </div>
+                <div class="formula-result-line font-mono" id="form-calc-labour">
+                  2,400 sq.ft × ₹250 = ₹6,00,000
+                </div>
+              </div>
+
+              <!-- Formula 5: Grand Construction Cost & Unit Rates -->
+              <div class="formula-item-box formula-item-total" id="formula-box-5">
+                <div class="formula-item-head">
+                  <span class="formula-num-title">5. Grand Construction Cost &amp; Unit Rates</span>
+                  <span class="formula-badge badge-green">💰 TOTAL BOQ</span>
+                </div>
+                <div class="formula-equation">
+                  Total Cost = Total Material Cost + Labour Cost | Unit Rate = Total Cost ÷ Total Area
+                </div>
+                <div class="formula-result-multiline font-mono" id="form-calc-total">
+                  <div>₹16,14,060 + ₹6,00,000 = ₹22,14,060</div>
+                  <div>Cost / sq.ft = ₹923 | Cost / m² = ₹9,930</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================================================== -->
+  <!-- FOOTER                                             -->
+  <!-- ================================================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-cols-grid">
+        <!-- Col 1: Brand & Purpose -->
+        <div class="footer-col-brand">
+          <div class="brand-link">
+            <div class="logo-box">
+              <svg class="logo-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="2" y="2" width="20" height="20" rx="3" fill="#1e293b"/>
+                <path d="M5 19L12 5L19 19H5Z" stroke="#2f8f77" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M8 19L12 11L16 19" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"/>
+                <line x1="7" y1="15" x2="17" y2="15" stroke="#2f8f77" stroke-width="1.5"/>
+              </svg>
+            </div>
+            <div class="brand-text">
+              <span class="brand-title">Build <span class="brand-orange">Cost</span></span>
+              <span class="brand-subtitle">CONSTRUCTION COST ESTIMATOR</span>
+            </div>
+          </div>
+          <p class="footer-desc">
+            An academic portfolio project designed for Civil Engineering students, quantity surveyors, and project planners to perform rapid, transparent preliminary construction cost budgeting.
+          </p>
+          <p class="footer-tech-stack">
+            Built with semantic HTML5, modern CSS3, and Vanilla JavaScript (ES6+).
+          </p>
+        </div>
+
+        <!-- Col 2: Navigation Links -->
+        <div class="footer-col">
+          <h4 class="footer-col-title">NAVIGATION</h4>
+          <ul class="footer-links-list">
+            <li><a href="#hero">Home</a></li>
+            <li><a href="#inputs-section">Project Details</a></li>
+            <li><a href="#rates-card">Material Rates</a></li>
+            <li><a href="#results-dashboard">Results Dashboard</a></li>
+            <li><a href="#formulas-section">Engineering Formulas</a></li>
+          </ul>
+        </div>
+
+        <!-- Col 3: Engineering References -->
+        <div class="footer-col">
+          <h4 class="footer-col-title">ENGINEERING REFERENCE</h4>
+          <ul class="footer-links-list">
+            <li><span class="ref-link">IS 456:2000 Plain &amp; RCC Code</span></li>
+            <li><span class="ref-link">IS 1200 Method of Measurement</span></li>
+            <li><span class="ref-link">CPWD Delhi Schedule of Rates (DSR)</span></li>
+            <li><span class="ref-link">SP 16 Design Aids for R.C.</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Bottom Bar -->
+      <div class="footer-bottom-bar">
+        <div class="footer-copy">
+          &copy; BuildCost — Construction Cost Estimator. Designed for Civil Engineering Portfolio Demonstration.
+        </div>
+        <div class="footer-repo-tag">
+          GitHub Pages Static Web App · Free &amp; Open Source
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Script -->
+  <script src="script.js"></script>
+  <script src="premium-3d.js"></script>
+</body>
+</html>
